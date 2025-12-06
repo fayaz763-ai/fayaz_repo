@@ -1,0 +1,26 @@
+<%= form_with(model: category, local: true) do |f| %>
+  <% if category.errors.any? %>
+    <div class="alert alert-danger py-2 mb-3 small">
+      <strong><%= pluralize(category.errors.count, 'error') %>:</strong>
+      <ul class="mb-0">
+        <% category.errors.full_messages.each do |m| %>
+          <li><%= m %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <%= f.label :name, class: 'form-label small fw-semibold text-uppercase text-muted mb-1' %>
+      <%= f.text_field :name, class: 'form-control form-control-sm', required: true, placeholder: 'e.g. Bread' %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :description, class: 'form-label small fw-semibold text-uppercase text-muted mb-1' %>
+      <%= f.text_field :description, class: 'form-control form-control-sm', placeholder: 'Short description (optional)' %>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <%= f.submit (category.persisted? ? 'Update' : 'Add'), class: 'btn btn-sm btn-primary w-100' %>
+    </div>
+  </div>
+<% end %>
+

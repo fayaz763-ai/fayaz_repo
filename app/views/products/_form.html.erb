@@ -1,0 +1,90 @@
+<%= form_with(model: product, class: 'product-form needs-validation w-100', html: { multipart: true }) do |f| %>
+  <% if product.errors.any? %>
+    <div class="alert alert-danger">
+      <p class="mb-1"><strong><%= pluralize(product.errors.count, 'error') %> prevented saving:</strong></p>
+      <ul class="mb-0 small">
+        <% product.errors.full_messages.each do |m| %>
+          <li><%= m %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="product-form-layout row g-4">
+    <div class="col-lg-8">
+      <div class="d-lg-none mb-2">
+        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#product-image-panel" aria-expanded="false" aria-controls="product-image-panel">Image Panel</button>
+      </div>
+      <div class="row g-3 product-fields-row">
+        <!-- Row 1: Name + Category -->
+        <div class="col-12 col-md-6 field-block">
+          <%= f.label :name, class: 'form-label fw-semibold small text-uppercase text-muted mb-1' %>
+          <%= f.text_field :name, class: 'form-control', required: true, placeholder: 'e.g. Chocolate Cake' %>
+          <div class="form-text small invisible">placeholder</div>
+        </div>
+        <div class="col-12 col-md-6 field-block">
+          <label for="category_name" class='form-label fw-semibold small text-uppercase text-muted mb-1'>Category</label>
+          <input type="text" name="category_name" id="category_name" list="category-list" class="form-control" value="<%= params[:category_name].presence || product.product_category&.name %>" placeholder="Select or type new" autocomplete="off" />
+          <datalist id="category-list">
+            <% @categories.each do |c| %>
+              <option value="<%= c.name %>"></option>
+            <% end %>
+          </datalist>
+          <div class='form-text small'>Pick existing or type to add new</div>
+        </div>
+        <!-- Row 2: Price + Stock (forced inline) -->
+        <div class="col-12">
+          <div class="row g-3 align-items-start row-inline-two">
+            <div class="col-6 field-block">
+              <%= f.label :price, class: 'form-label fw-semibold small text-uppercase text-muted mb-1' %>
+              <div class="input-group price-inline">
+                <span class="input-group-text">₹</span>
+                <%= f.number_field :price, class: 'form-control', step: '0.01', min: 0, required: true %>
+              </div>
+            </div>
+            <div class="col-6 field-block">
+              <%= f.label :stock, class: 'form-label fw-semibold small text-uppercase text-muted mb-1' %>
+              <%= f.number_field :stock, class: 'form-control', min: 0, required: true %>
+            </div>
+          </div>
+        </div>
+        <!-- Row 3: Expiry + Location -->
+        <div class="col-12 col-md-6 field-block">
+          <%= f.label :expiry_date, 'Expiry Date', class: 'form-label fw-semibold small text-uppercase text-muted mb-1' %>
+          <%= f.date_field :expiry_date, class: 'form-control' %>
+          <div class="form-text small">Optional</div>
+        </div>
+        <div class="col-12 col-md-6 field-block">
+          <%= f.label :location, class: 'form-label fw-semibold small text-uppercase text-muted mb-1' %>
+          <%= f.text_field :location, class: 'form-control', maxlength: 100, placeholder: 'Rack / Shelf' %>
+          <div class="form-text small">Up to 100 chars</div>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="d-flex gap-2 flex-wrap form-actions">
+        <%= f.submit (product.persisted? ? 'Update Product' : 'Create Product'), class: 'btn btn-primary px-4' %>
+        <%= link_to 'Cancel', (product.persisted? ? product : products_path), class: 'btn btn-outline-secondary' %>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div id="product-image-panel" class="collapse d-lg-block show">
+        <div class="image-upload-panel p-3 border rounded d-flex flex-column" data-controller="image-preview">
+          <label class="form-label fw-semibold small text-uppercase text-muted mb-2">Product Image</label>
+          <%= f.file_field :image, class: 'form-control form-control-sm mb-3', accept: 'image/*', data: { action: 'change->image-preview#show', 'image-preview-target': 'input' } %>
+          <div class="current-image text-center mb-2 product-image-frame" data-image-preview-target="preview">
+            <% if product.image.attached? %>
+              <%= image_tag product.image_variant([400,400]), class: 'img-thumbnail shadow-sm img-fluid product-preview-img' %>
+              <div class="small text-muted mt-2">Current image</div>
+            <% else %>
+              <div class="placeholder-image flex-grow-1 d-flex align-items-center justify-content-center border border-dashed rounded bg-light text-muted small w-100 product-image-placeholder">
+                No image uploaded
+              </div>
+            <% end %>
+          </div>
+          <div class="small text-muted mt-2">PNG / JPG up to ~5MB. Preview updates instantly.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

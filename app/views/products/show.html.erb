@@ -1,0 +1,162 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex align-items-center gap-3">
+    <% if @product.image.attached? %>
+      <%= image_tag @product.image_variant([120,120]), class: 'rounded border shadow-sm', style: 'object-fit:cover;width:120px;height:120px;' %>
+    <% end %>
+    <h1 class="h3 mb-0"><%= @product.name %></h1>
+  </div>
+  <div>
+    <% if admin? %>
+      <%= link_to 'Edit', edit_product_path(@product), class: 'btn btn-outline-secondary btn-sm' %>
+    <% end %>
+    <%= link_to 'Back', products_path, class: 'btn btn-outline-dark btn-sm' %>
+  </div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted">Price</h6>
+        <h4><%= inr(@product.price) %></h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100 <%= 'border-warning' if @product.stock < 5 %>">
+      <div class="card-body">
+        <h6 class="text-muted">Stock</h6>
+        <h4><%= @product.stock %></h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted">Revenue</h6>
+        <h4><%= inr(@product.revenue) %></h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted">Stock Value</h6>
+        <h4><%= inr(@product.stock_value) %></h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted">Category</h6>
+        <h5 class="mb-0"><%= @product.product_category&.name || content_tag(:span,'Unassigned',class:'text-muted') %></h5>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Expiry Date</h6>
+        <% if @product.expiry_date %>
+          <% css = @product.expired? ? 'text-danger fw-semibold' : (@product.expiry_date <= Date.current + 7 ? 'text-warning fw-semibold' : '') %>
+          <p class="fs-5 mb-0 <%= css %>"><%= @product.expiry_date.strftime('%Y-%m-%d') %></p>
+          <% if @product.expired? %>
+            <span class="badge bg-danger mt-2">Expired</span>
+          <% elsif @product.expiry_date <= Date.current + 7 %>
+            <span class="badge bg-warning text-dark mt-2">Expiring Soon</span>
+          <% end %>
+        <% else %>
+          <p class="text-muted mb-0">Not set</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Location</h6>
+        <p class="fs-5 mb-0"><%= @product.location.presence || content_tag(:span, 'Not specified', class: 'text-muted') %></p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header">Record Sale</div>
+      <div class="card-body">
+        <% if admin? %>
+          <%= form_with(model: [@product, @sale], data: { controller: 'sales-form' }) do |f| %>
+            <% if @sale.errors.any? %>
+              <div class="alert alert-danger py-2">
+                <ul class="mb-0">
+                  <% @sale.errors.full_messages.each do |m| %>
+                    <li><%= m %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+            <div class="mb-3">
+              <%= f.label :quantity, class: 'form-label' %>
+              <%= f.number_field :quantity, value: 1, min: 1, max: @product.stock, class: 'form-control', data: { 'sales-form-target': 'quantity', action: 'input->sales-form#recalc' } %>
+              <div class="form-text">Available: <%= @product.stock %></div>
+            </div>
+            <div class="mb-3">
+              <%= f.label :unit_price, class: 'form-label' %>
+              <div class="input-group">
+                <span class="input-group-text">₹</span>
+                <%= f.number_field :unit_price, value: @product.price, step: '0.01', min: 0, class: 'form-control', data: { 'sales-form-target': 'unitPrice', action: 'input->sales-form#recalc' } %>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Total</label>
+              <div class="h5" data-sales-form-target="totalDisplay">₹0.00</div>
+            </div>
+            <%= f.submit 'Save Sale', class: 'btn btn-primary' %>
+          <% end %>
+        <% else %>
+          <p class="text-muted mb-0">Login as admin to record a sale.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Sales</span>
+        <%= link_to 'All', product_sales_path(@product), class: 'btn btn-sm btn-outline-secondary' %>
+      </div>
+      <table class="table mb-0 table-sm">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Qty</th>
+            <th>Unit</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @sales.each do |s| %>
+            <tr>
+              <td><%= s.performed_at.strftime('%Y-%m-%d') %></td>
+              <td><%= s.quantity %></td>
+              <td><%= inr(s.unit_price) %></td>
+              <td><%= inr(s.total_price) %></td>
+            </tr>
+          <% end %>
+          <% if @sales.empty? %>
+            <tr><td colspan="4" class="text-muted text-center py-3">No sales yet</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('turbo:load', () => {
+    const event = new Event('input');
+    document.querySelectorAll('[data-sales-form_target=quantity]').forEach(el => el.dispatchEvent(event));
+  });
+</script>

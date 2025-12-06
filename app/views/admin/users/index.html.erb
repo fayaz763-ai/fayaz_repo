@@ -1,0 +1,35 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Users</h1>
+  <%= link_to 'New User', new_admin_user_path, class: 'btn btn-primary btn-sm' %>
+</div>
+<table class="table table-striped table-hover align-middle shadow-sm">
+  <thead class="table-dark">
+    <tr>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Created</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |u| %>
+      <tr>
+        <td><%= link_to u.email, admin_user_path(u) %></td>
+        <td><span class="badge <%= u.admin? ? 'bg-danger' : 'bg-secondary' %>"><%= u.role %></span></td>
+        <td><%= u.created_at.strftime('%Y-%m-%d') %></td>
+        <td class="text-end">
+          <div class="btn-group btn-group-sm">
+            <%= link_to 'Edit', edit_admin_user_path(u), class: 'btn btn-outline-secondary' %>
+            <% unless u == current_user %>
+              <%= link_to 'Delete', admin_user_path(u), data: { turbo_method: :delete, turbo_confirm: 'Delete user?' }, class: 'btn btn-outline-danger' %>
+            <% end %>
+          </div>
+        </td>
+      </tr>
+    <% end %>
+    <% if @users.empty? %>
+      <tr><td colspan="4" class="text-center text-muted py-3">No users</td></tr>
+    <% end %>
+  </tbody>
+</table>
+

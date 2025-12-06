@@ -1,0 +1,108 @@
+<div class="dashboard-metrics row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="metric-card card h-100">
+      <div class="card-body py-3">
+        <div class="metric-label">Total Products</div>
+        <div class="metric-value"><%= @products_count %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="metric-card card h-100">
+      <div class="card-body py-3">
+        <div class="metric-label">Total Revenue</div>
+        <div class="metric-value"><%= inr(@total_revenue) %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="metric-card card h-100">
+      <div class="card-body py-3">
+        <div class="metric-label">Stock Value</div>
+        <div class="metric-value"><%= inr(@total_stock_value) %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="metric-card card h-100">
+      <div class="card-body py-3">
+        <div class="metric-label">Low Stock Items</div>
+        <div class="metric-value <%= 'text-danger' if @low_stock_count > 0 %>"><%= @low_stock_count %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 dashboard-sections">
+  <div class="col-lg-7">
+    <div class="dashboard-section card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <span class="section-title">Recent Sales</span>
+        <div class="d-flex gap-2">
+          <%= link_to 'All Products', products_path, class: 'btn btn-sm btn-outline-secondary' %>
+          <%= link_to 'New Product', new_product_path, class: 'btn btn-sm btn-primary' if admin? %>
+        </div>
+      </div>
+      <div class="table-responsive-slim">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th style="width:110px">Date</th>
+              <th>Product</th>
+              <th class="text-end" style="width:60px">Qty</th>
+              <th class="text-end" style="width:120px">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_sales.each do |sale| %>
+              <tr>
+                <td class="text-muted small"><%= sale.performed_at.strftime('%Y-%m-%d') %></td>
+                <td><%= sale.product.name %></td>
+                <td class="text-end"><%= sale.quantity %></td>
+                <td class="text-end fw-semibold"><%= inr(sale.total_price) %></td>
+              </tr>
+            <% end %>
+            <% if @recent_sales.empty? %>
+              <tr><td colspan="4" class="text-center text-muted py-3">No sales yet</td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="dashboard-section card h-100">
+      <div class="card-header py-2 d-flex justify-content-between align-items-center">
+        <span class="section-title">Low Stock</span>
+        <%= link_to 'Manage', products_path(sort: 'stock', dir: 'asc'), class: 'btn btn-sm btn-outline-warning' %>
+      </div>
+      <div class="table-responsive-slim">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="text-end" style="width:70px">Stock</th>
+              <th class="text-end" style="width:90px">Price</th>
+              <th style="width:70px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @low_stock.each do |p| %>
+              <tr class="align-middle">
+                <td>
+                  <%= link_to p.name, p, class: 'fw-semibold' %>
+                </td>
+                <td class="text-end"><span class="badge bg-warning text-dark"><%= p.stock %></span></td>
+                <td class="text-end small"><%= inr(p.price) %></td>
+                <td class="text-end"><%= link_to 'View', p, class: 'btn btn-sm btn-outline-primary' %></td>
+              </tr>
+            <% end %>
+            <% if @low_stock.empty? %>
+              <tr><td colspan="4" class="text-center text-muted py-3">All stocks healthy</td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

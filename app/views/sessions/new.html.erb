@@ -1,0 +1,27 @@
+<div class="row justify-content-center">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header">Login</div>
+      <div class="card-body">
+        <%= form_with url: login_path, method: :post, local: true do |f| %>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <%= email_field_tag :email, params[:email], class: 'form-control', autofocus: true, required: true %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <%= password_field_tag :password, nil, class: 'form-control', required: true %>
+          </div>
+          <div class="d-grid mb-2">
+            <%= submit_tag 'Login', class: 'btn btn-primary' %>
+          </div>
+          <div class="text-end mb-3">
+            <%= link_to 'Forgot password?', new_password_reset_path, class: 'small' %>
+          </div>
+        <% end %>
+        <hr>
+        <p class="small text-muted mb-0">Admin has full access. Regular users can only view dashboard and products.</p>
+      </div>
+    </div>
+  </div>
+</div>

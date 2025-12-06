@@ -1,0 +1,20 @@
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Sale Details</span>
+    <%= link_to 'Product', @sale.product, class: 'btn btn-sm btn-outline-secondary' %>
+  </div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Product</dt>
+      <dd class="col-sm-9"><%= @sale.product.name %></dd>
+      <dt class="col-sm-3">Quantity</dt>
+      <dd class="col-sm-9"><%= @sale.quantity %></dd>
+      <dt class="col-sm-3">Unit Price</dt>
+      <dd class="col-sm-9"><%= inr(@sale.unit_price) %></dd>
+      <dt class="col-sm-3">Total</dt>
+      <dd class="col-sm-9"><%= inr(@sale.total_price) %></dd>
+      <dt class="col-sm-3">Time</dt>
+      <dd class="col-sm-9"><%= @sale.performed_at.strftime('%Y-%m-%d %H:%M') %></dd>
+    </dl>
+  </div>
+</div>

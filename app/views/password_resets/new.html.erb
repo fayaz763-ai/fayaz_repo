@@ -1,0 +1,23 @@
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header">Forgot Password</div>
+      <div class="card-body">
+        <%= form_with url: password_resets_path, method: :post, local: true do %>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <%= email_field_tag :email, params[:email], class: 'form-control', required: true, autofocus: true %>
+          </div>
+          <div class="d-grid">
+            <%= submit_tag 'Send Reset Link', class: 'btn btn-primary' %>
+          </div>
+        <% end %>
+        <hr>
+        <div class="text-end">
+          <%= link_to 'Back to login', login_path, class: 'small' %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

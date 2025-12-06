@@ -1,0 +1,12 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h5 mb-0">Edit Category</h1>
+  <div>
+    <%= link_to 'Back', product_categories_path, class: 'btn btn-sm btn-outline-secondary' %>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body py-3">
+    <%= render 'form', category: @category %>
+  </div>
+</div>
+
